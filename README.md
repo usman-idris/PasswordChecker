@@ -3,7 +3,8 @@
 A modern ASP.NET Core Razor Pages application for real-time password strength analysis.  
 It uses Regex rules, Shannon entropy, and dictionary detection to help users create strong, secure passwords.
 
-![Password Strength Checker UI Screenshot](https://github.com/usman-idris/PasswordChecker/raw/master/docs/screenshot.png)
+<img width="1845" height="1593" alt="PasswordChecker" src="https://github.com/user-attachments/assets/a9826074-9f82-48d5-aa91-7d9f17505f16" />
+
 
 ---
 
