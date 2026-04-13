@@ -1,0 +1,193 @@
+﻿@{
+    // Set the page title for the browser/tab
+    ViewData["Title"] = "Password Strength Checker";
+}
+
+<div class="container py-5" style="max-width: 720px;">
+    <!-- Page Heading -->
+    <h1 class="mb-1 fw-semibold">Password Strength Checker</h1>
+    <p class="text-muted mb-4">Real-time analysis using Regex rules, Shannon entropy, and dictionary detection.</p>
+
+    <!-- Password Input Field with Show/Hide Button -->
+    <div class="mb-3 position-relative">
+        <input type="password" id="passwordInput" class="form-control form-control-lg"
+               placeholder="Enter a password to analyze..." autocomplete="off" />
+        <button class="btn btn-sm btn-outline-secondary position-absolute top-50 end-0 translate-middle-y me-2"
+                id="toggleVisibility" type="button" title="Show/hide password">
+            👁
+        </button>
+    </div>
+
+    <!-- Strength Bar Display -->
+    <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <small class="text-muted">Strength</small>
+            <span id="strengthLabel" class="badge bg-secondary">—</span>
+        </div>
+        <div class="progress" style="height: 10px; border-radius: 999px;">
+            <div id="strengthBar" class="progress-bar" role="progressbar"
+                 style="width: 0%; transition: width 0.4s ease; border-radius: 999px;"></div>
+        </div>
+    </div>
+
+    <!-- Stats Cards: Entropy, Score, Crack Time, Dictionary, Wordlist Size -->
+    <div class="row g-3 mb-4" id="statsRow" style="display:none!important">
+        <div class="col-6 col-md-3">
+            <div class="border rounded-3 p-3 text-center h-100">
+                <div class="text-muted" style="font-size:12px;">ENTROPY</div>
+                <div class="fw-bold fs-5 mt-1" id="entropyVal">—</div>
+                <div class="text-muted" style="font-size:11px;">bits</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="border rounded-3 p-3 text-center h-100">
+                <div class="text-muted" style="font-size:12px;">SCORE</div>
+                <div class="fw-bold fs-5 mt-1" id="scoreVal">—</div>
+                <div class="text-muted" style="font-size:11px;">/ 100</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="border rounded-3 p-3 text-center h-100">
+                <div class="text-muted" style="font-size:12px;">CRACK TIME</div>
+                <div class="fw-bold mt-1" style="font-size:13px;" id="crackVal">—</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="border rounded-3 p-3 text-center h-100">
+                <div class="text-muted" style="font-size:12px;">DICTIONARY</div>
+                <div class="fw-bold fs-5 mt-1" id="dictVal">—</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="border rounded-3 p-3 text-center h-100">
+                <div class="text-muted" style="font-size:12px;">WORDLIST</div>
+                <div class="fw-bold fs-5 mt-1" id="dictSizeVal">—</div>
+                <div class="text-muted" style="font-size:11px;">words</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Rules Checklist Section -->
+    <div class="mb-4" id="rulesSection" style="display:none">
+        <h6 class="fw-semibold mb-2">Rule Checks</h6>
+        <div class="row g-2" id="rulesList"></div>
+    </div>
+
+    <!-- Suggestions Section -->
+    <div id="suggestionsSection" style="display:none">
+        <h6 class="fw-semibold mb-2">Suggestions</h6>
+        <ul class="list-group list-group-flush" id="suggestionsList"></ul>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Get references to UI elements for later updates
+        const input = document.getElementById('passwordInput');
+        const bar   = document.getElementById('strengthBar');
+        const label = document.getElementById('strengthLabel');
+
+        // Color mapping for strength bar and badge, keyed by result color
+        const colorMap = {
+            danger: { bar: '#dc3545', badge: 'bg-danger' },
+            warning: { bar: '#ffc107', badge: 'bg-warning text-dark' },
+            info:    { bar: '#0dcaf0', badge: 'bg-info text-dark' },
+            success: { bar: '#198754', badge: 'bg-success' },
+            secondary: { bar: '#6c757d', badge: 'bg-secondary' }
+        };
+
+        let debounceTimer; // Timer for debouncing input events
+
+        // Toggle password visibility on button click
+        document.getElementById('toggleVisibility').addEventListener('click', () => {
+            // Switch between 'password' and 'text' input types
+            input.type = input.type === 'password' ? 'text' : 'password';
+        });
+
+        // Debounced input event: triggers password check after user stops typing
+        input.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(checkPassword, 250);
+        });
+
+        // Sends the password to the server and updates the UI with the analysis result
+        async function checkPassword() {
+            const pwd = input.value;
+
+            // If input is empty, reset the UI and exit
+            if (!pwd) { resetUI(); return; }
+
+            // Send AJAX POST request to the backend for password analysis
+            const res  = await fetch('/Password/Check', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pwd })
+            });
+            const data = await res.json();
+
+            // Update the strength bar and label based on the result
+            const c = colorMap[data.strengthColor] || colorMap.secondary;
+            bar.style.width = data.score + '%';
+            bar.style.backgroundColor = c.bar;
+            label.className = 'badge ' + c.badge;
+            label.textContent = data.strengthLabel;
+
+            // Show and update stats cards (entropy, score, crack time, dictionary, wordlist size)
+            document.getElementById('statsRow').style.display = '';
+            document.getElementById('entropyVal').textContent = data.entropyBits;
+            document.getElementById('scoreVal').textContent   = data.score;
+            document.getElementById('crackVal').textContent   = data.crackTimeEstimate;
+            document.getElementById('dictSizeVal').textContent = data.dictionarySize.toLocaleString();
+
+            // Update dictionary status (found/safe)
+            const dictEl = document.getElementById('dictVal');
+            if (data.isDictionaryWord) {
+                dictEl.textContent = '⚠ Found';
+                dictEl.className = 'fw-bold fs-5 mt-1 text-danger';
+            } else {
+                dictEl.textContent = '✓ Safe';
+                dictEl.className = 'fw-bold fs-5 mt-1 text-success';
+            }
+
+            // Show and update password rules checklist
+            document.getElementById('rulesSection').style.display = '';
+            const rulesList = document.getElementById('rulesList');
+            rulesList.innerHTML = '';
+
+            // Add passed rules (green, checkmark)
+            data.passedRules.forEach(r => {
+                rulesList.innerHTML += `<div class="col-12 col-md-6">
+                    <div class="d-flex align-items-center gap-2 text-success" style="font-size:13px;">
+                        <span>✓</span><span>${r}</span>
+                    </div></div>`;
+            });
+            // Add failed rules (red, cross)
+            data.failedRules.forEach(r => {
+                rulesList.innerHTML += `<div class="col-12 col-md-6">
+                    <div class="d-flex align-items-center gap-2 text-danger" style="font-size:13px;">
+                        <span>✗</span><span>${r}</span>
+                    </div></div>`;
+            });
+
+            // Show and update suggestions list
+            document.getElementById('suggestionsSection').style.display = '';
+            const sugList = document.getElementById('suggestionsList');
+            sugList.innerHTML = data.suggestions.map(s =>
+                `<li class="list-group-item ps-0 border-0" style="font-size:13px;">• ${s}</li>`
+            ).join('');
+
+            // Update wordlist size (dictionary size) in the stats card
+            document.getElementById('dictSizeVal').textContent = data.dictionarySize.toLocaleString();
+        }
+
+        // Resets the UI to the initial state (when input is empty)
+        function resetUI() {
+            bar.style.width = '0%';
+            label.className = 'badge bg-secondary';
+            label.textContent = '—';
+            document.getElementById('statsRow').style.display = 'none';
+            document.getElementById('rulesSection').style.display = 'none';
+            document.getElementById('suggestionsSection').style.display = 'none';
+        }
+    </script>
+}
