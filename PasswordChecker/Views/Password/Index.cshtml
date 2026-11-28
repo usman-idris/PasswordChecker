@@ -6,12 +6,16 @@
 <div class="container py-5" style="max-width: 720px;">
     <!-- Page Heading -->
     <h1 class="mb-1 fw-semibold">Password Strength Checker</h1>
-    <p class="text-muted mb-4">Real-time analysis using Regex rules, Shannon entropy, and dictionary detection.</p>
+    <p class="text-muted mb-3">See how input length, character types, and predictable patterns affect a demo score.</p>
+    <p id="demoInputHelp" class="alert alert-info">
+        Use invented examples only. This local demo sends what you type to the app server for analysis.
+    </p>
 
     <!-- Password Input Field with Show/Hide Button -->
     <div class="mb-3 position-relative">
         <input type="password" id="passwordInput" class="form-control form-control-lg"
-               placeholder="Enter a password to analyze..." autocomplete="off" />
+               placeholder="Enter an invented example..." autocomplete="off"
+               aria-label="Invented password example" aria-describedby="demoInputHelp" />
         <button class="btn btn-sm btn-outline-secondary position-absolute top-50 end-0 translate-middle-y me-2"
                 id="toggleVisibility" type="button" title="Show/hide password">
             👁
@@ -139,14 +143,14 @@
             document.getElementById('crackVal').textContent   = data.crackTimeEstimate;
             document.getElementById('dictSizeVal').textContent = data.dictionarySize.toLocaleString();
 
-            // Update dictionary status (found/safe)
+            // Show whether the demo checks found a match
             const dictEl = document.getElementById('dictVal');
             if (data.isDictionaryWord) {
-                dictEl.textContent = '⚠ Found';
+                dictEl.textContent = 'Match';
                 dictEl.className = 'fw-bold fs-5 mt-1 text-danger';
             } else {
-                dictEl.textContent = '✓ Safe';
-                dictEl.className = 'fw-bold fs-5 mt-1 text-success';
+                dictEl.textContent = 'No match';
+                dictEl.className = 'fw-bold fs-5 mt-1';
             }
 
             // Show and update password rules checklist

@@ -1,12 +1,14 @@
 # Password Strength Checker
 
-A small ASP.NET Core MVC application that evaluates a password against configurable rules and returns a score, estimated entropy, dictionary-pattern checks, and suggestions. It is a learning/demo project; its scores and crack-time estimates are heuristics, not a security assessment or guarantee.
+An ASP.NET Core MVC teaching demo that scores invented password examples using length, character classes, and predictable patterns. The score and crack-time estimate are illustrative heuristics.
+
+**Use invented examples only.** The browser sends the input to the app server as you type. Run the demo locally and keep real credentials out of it.
 
 ## Features
 
 - Checks length, character classes, spaces, repeated characters, and selected sequential patterns.
 - Estimates entropy from the character classes present.
-- Checks an included password subset and common weak patterns.
+- Checks a small synthetic wordlist and common weak patterns.
 - Shows a score, strength label, rule results, suggestions, and an illustrative crack-time estimate.
 - Provides a responsive interface built with Bootstrap.
 
@@ -17,7 +19,6 @@ The crack-time estimate uses a fixed guess-rate assumption in the service. Real 
 - C# and ASP.NET Core MVC
 - .NET 10
 - Razor views and Bootstrap
-- A local text file for dictionary checks
 
 ## Prerequisites
 
@@ -48,27 +49,20 @@ Controllers/                 MVC controllers, including password analysis
 Models/                      Request and result models
 Services/                    Password-strength rules and dictionary loading
 Views/                       Razor views
-wwwroot/data/                Included dictionary subset
 wwwroot/                      Static assets
 Program.cs                    MVC registration and application routing
-PasswordChecker.csproj        .NET target and content configuration
+PasswordChecker.csproj        .NET target configuration
 ```
 
-The analysis logic is in `Services/PasswordStrengthService.cs`. The service loads dictionary data through `DictionaryLoader`; the included file is `wwwroot/data/rockyou-subset.txt`.
+The analysis logic is in `Services/PasswordStrengthService.cs`. The synthetic examples and weak patterns are in `Services/DictionaryWords.cs`.
 
 ## Dictionary data
 
-The included wordlist is a subset and does not cover every common or compromised password. It can produce false negatives and should not be treated as a complete breach-password database. The service also checks a small set of weak patterns.
-
-## Screenshots
-
-![Password Strength Checker interface](https://github.com/user-attachments/assets/a9826074-9f82-48d5-aa91-7d9f17505f16)
-
-The previous README referenced `docs/screenshot.png`, but that path is not present in the repository.
+Try `LanternFox` to see a case-insensitive wordlist match. Try `demo1234` to see a predictable-pattern match. The demo uses an original synthetic wordlist and does not check breach data. A result of **No match** means that neither of the demo checks flagged the input.
 
 ## License
 
-No `LICENSE` file was found in the repository during this review. Do not assume that the project is licensed for reuse; contact the repository owner for permission.
+The original project code and synthetic examples are available under the [MIT License](LICENSE). Bundled frontend libraries retain their own licenses under [`PasswordChecker/wwwroot/lib/`](PasswordChecker/wwwroot/lib/).
 
 ## Contributing
 

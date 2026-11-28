@@ -1,6 +1,5 @@
 ﻿using System.Text.RegularExpressions;
 using PasswordChecker.Models;
-using Microsoft.AspNetCore.Hosting;
 
 namespace PasswordChecker.Services;
 
@@ -22,18 +21,6 @@ public class PasswordStrengthService : IPasswordStrengthService
         ["NoRepeating"] = (new Regex(@"^(?!.*(.)\1{2,})"), "No repeating characters (e.g. aaa)"),
         ["NoSequential"] = (new Regex(@"^(?!.*(012|123|234|345|456|567|678|789|890|abc|bcd|cde|def|efg|fgh))"), "No sequential patterns"),
     };
-
-    // Set of dictionary words loaded from file for dictionary attack checks.
-    private readonly HashSet<string> _dictionary;
-
-    /// <summary>
-    /// Constructor. Loads dictionary words using the provided web host environment.
-    /// </summary>
-    /// <param name="env">Web host environment for file access.</param>
-    public PasswordStrengthService(IWebHostEnvironment env)
-    {
-        _dictionary = DictionaryLoader.Load(env);
-    }
 
     /// <summary>
     /// Analyzes the given password and returns a detailed result.
@@ -68,7 +55,7 @@ public class PasswordStrengthService : IPasswordStrengthService
 
         // 3. Check if password is a dictionary word or contains weak patterns.
         result.IsDictionaryWord =
-            _dictionary.Contains(password) ||
+            DictionaryWords.DemoExamples.Contains(password) ||
             DictionaryWords.WeakPatterns.Any(p =>
                 password.Contains(p, StringComparison.OrdinalIgnoreCase));
 
@@ -97,7 +84,7 @@ public class PasswordStrengthService : IPasswordStrengthService
         result.Suggestions = BuildSuggestions(password, result);
 
         // 8. Store dictionary size for reference.
-        result.DictionarySize = _dictionary.Count;
+        result.DictionarySize = DictionaryWords.DemoExamples.Count;
 
         return result;
     }
@@ -130,7 +117,7 @@ public class PasswordStrengthService : IPasswordStrengthService
         var tips = new List<string>();
 
         if (result.IsDictionaryWord)
-            tips.Add("This password appears in known breach databases — avoid it.");
+            tips.Add("This input matches a demo word or a predictable pattern.");
         if (!Regex.IsMatch(password, @".{12,}"))
             tips.Add("Use at least 12 characters for stronger protection.");
         if (!Regex.IsMatch(password, @"[A-Z]"))
@@ -147,17 +134,17 @@ public class PasswordStrengthService : IPasswordStrengthService
             tips.Add("Avoid sequential patterns like '123' or 'abc'.");
 
         if (tips.Count == 0)
-            tips.Add("Great password! Consider using a password manager to remember it.");
+            tips.Add("This input passed the demo checks.");
 
-        tips.Add($"Example strong password: {GenerateStrongExample()}");
+        tips.Add($"Illustrative example only: {GenerateDemoExample()}");
         return tips;
     }
 
     /// <summary>
-    /// Generates an example of a strong password for user guidance.
+    /// Generates an illustrative example for the demo.
     /// </summary>
-    /// <returns>Example strong password string.</returns>
-    private static string GenerateStrongExample()
+    /// <returns>A demo example string.</returns>
+    private static string GenerateDemoExample()
     {
         string[] adj = { "Purple", "Silent", "Brave", "Cosmic", "Vivid" };
         string[] noun = { "Tiger", "Storm", "Nova", "River", "Forge" };
