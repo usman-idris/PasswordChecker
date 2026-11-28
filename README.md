@@ -1,119 +1,75 @@
 # Password Strength Checker
 
-A modern ASP.NET Core Razor Pages application for real-time password strength analysis.  
-It uses Regex rules, Shannon entropy, and dictionary detection to help users create strong, secure passwords.
-
-
----
+A small ASP.NET Core MVC application that evaluates a password against configurable rules and returns a score, estimated entropy, dictionary-pattern checks, and suggestions. It is a learning/demo project; its scores and crack-time estimates are heuristics, not a security assessment or guarantee.
 
 ## Features
 
-- **Real-time password analysis** as you type
-- **Strength meter** with color-coded feedback (Weak, Fair, Strong, Very Strong)
-- **Entropy calculation** (bits of entropy)
-- **Score out of 100** for easy comparison
-- **Crack time estimate** (how long it would take to brute-force)
-- **Dictionary word detection** (checks against common passwords and wordlists)
-- **Detailed rule checks** (length, uppercase, lowercase, digits, special characters, no repeats, no sequences, etc.)
-- **Actionable suggestions** to improve password strength
-- **Example strong password** generator
-- **Responsive, clean UI** (Bootstrap 5)
+- Checks length, character classes, spaces, repeated characters, and selected sequential patterns.
+- Estimates entropy from the character classes present.
+- Checks an included password subset and common weak patterns.
+- Shows a score, strength label, rule results, suggestions, and an illustrative crack-time estimate.
+- Provides a responsive interface built with Bootstrap.
 
----
+The crack-time estimate uses a fixed guess-rate assumption in the service. Real cracking difficulty varies substantially with hashing algorithm, hardware, salt, rate limits, and attacker strategy; do not use this estimate to judge whether an account is safe.
 
-## Demo
+## Technology
 
-<img width="1845" height="1593" alt="PasswordChecker" src="https://github.com/user-attachments/assets/a9826074-9f82-48d5-aa91-7d9f17505f16" />
+- C# and ASP.NET Core MVC
+- .NET 10
+- Razor views and Bootstrap
+- A local text file for dictionary checks
 
----
-
-## Getting Started
-
-### Prerequisites
+## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Visual Studio 2022/2026 or VS Code
+- Visual Studio or another editor with .NET support (optional)
 
-### Running Locally
+## Run locally
 
-1. **Clone the repository:**
-    ```bash
-    git clone https://github.com/usman-idris/PasswordChecker.git
-    cd PasswordChecker
-    ```
+From a terminal:
 
-2. **Restore dependencies:**
-    ```bash
-    dotnet restore
-    ```
+```bash
+git clone https://github.com/usman-idris/PasswordChecker.git
+cd PasswordChecker/PasswordChecker
+dotnet restore
+dotnet run
+```
 
-3. **Run the application:**
-    ```bash
-    dotnet run
-    ```
+Use the local URL printed by `dotnet run` to open the application. The port and scheme can vary by the active launch profile and environment.
 
-4. **Open your browser and navigate to:**
-    ```
-    https://localhost:5001
-    ```
+Alternatively, open `PasswordChecker.slnx` from the cloned repository in Visual Studio, restore dependencies, and run the `PasswordChecker` project.
 
----
+## Project layout
 
-## Project Structure
+Paths below are relative to the `PasswordChecker/` application directory.
 
-- `Controllers/` - MVC controllers for password analysis
-- `Models/` - Data models for requests and results
-- `Services/` - Password analysis logic, dictionary loader, and rules
-- `Views/Password/Index.cshtml` - Main UI page (Razor)
-- `wwwroot/data/rockyou-subset.txt` - (Optional) Wordlist for dictionary checks
+```text
+Controllers/                 MVC controllers, including password analysis
+Models/                      Request and result models
+Services/                    Password-strength rules and dictionary loading
+Views/                       Razor views
+wwwroot/data/                Included dictionary subset
+wwwroot/                      Static assets
+Program.cs                    MVC registration and application routing
+PasswordChecker.csproj        .NET target and content configuration
+```
 
----
+The analysis logic is in `Services/PasswordStrengthService.cs`. The service loads dictionary data through `DictionaryLoader`; the included file is `wwwroot/data/rockyou-subset.txt`.
 
-## How It Works
+## Dictionary data
 
-- **Enter a password** in the input field.
-- The app **analyzes the password in real time** and displays:
-    - Strength bar and label
-    - Entropy, score, crack time, dictionary status, and wordlist size
-    - Which rules are passed/failed
-    - Suggestions for improvement
-    - Example of a strong password
+The included wordlist is a subset and does not cover every common or compromised password. It can produce false negatives and should not be treated as a complete breach-password database. The service also checks a small set of weak patterns.
 
----
+## Screenshots
 
-## Screenshot
+![Password Strength Checker interface](https://github.com/user-attachments/assets/a9826074-9f82-48d5-aa91-7d9f17505f16)
 
-> ![Screenshot of Password Strength Checker UI](docs/screenshot.png)
-
----
-
-## Customization
-
-- **Wordlist:**  
-  To use a custom dictionary, place a text file at `wwwroot/data/rockyou-subset.txt` (one password per line).
-- **Rules:**  
-  Edit `PasswordStrengthService.cs` to adjust or add password rules.
-
----
+The previous README referenced `docs/screenshot.png`, but that path is not present in the repository.
 
 ## License
 
-MIT License
-
----
-
-## Credits
-
-- UI inspired by modern password checkers
-- Uses [Bootstrap 5](https://getbootstrap.com/)
-- Dictionary wordlist (optional): [rockyou.txt](https://github.com/brannondorsey/naive-hashcat/releases)
-
----
+No `LICENSE` file was found in the repository during this review. Do not assume that the project is licensed for reuse; contact the repository owner for permission.
 
 ## Contributing
 
-Pull requests and issues are welcome!
-
----
-
-**© 2026 - PasswordChecker**
+Issues and pull requests are welcome. Describe the change and include relevant verification details with a pull request.
