@@ -62,7 +62,7 @@ Try `LanternFox` to see a case-insensitive wordlist match. Try `demo1234` to see
 
 ## License
 
-This repository currently has no project-wide license. Bundled frontend libraries have their own license files under `PasswordChecker/wwwroot/lib/`.
+The original project code and synthetic examples are available under the [MIT License](LICENSE). Bundled frontend libraries retain their own licenses under [`PasswordChecker/wwwroot/lib/`](PasswordChecker/wwwroot/lib/).
 
 ## Contributing
 
